@@ -1,0 +1,653 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="claude:viewport-fit-sides" content="cover">
+<title>OpenClaw 학습 가이드</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Hahmlet:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: one reading column (max 1040px) under a sticky section bar; each lesson is a text block followed by one hands-on panel. */
+:root{
+  --bg:#eef3f5; --surface:#fbfdfd; --sunk:#e1e9ec; --ink:#13242c; --muted:#4f636d; --line:#c7d5da;
+  --claw:#c2351d; --claw-ink:#ffffff; --tide:#0b6b76; --tide-soft:#d5ecef;
+  --ok:#1b7548; --warn:#8f5b00; --deny:#b3261e; --ok-soft:#d9f0e3; --warn-soft:#f6e9cc; --deny-soft:#f7dcd9;
+  --code-bg:#13242c; --code-ink:#e3eef1;
+  --display:"Hahmlet","Noto Serif KR","Apple SD Gothic Neo",serif;
+  --body:"IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0c181e; --surface:#13232b; --sunk:#0a1419; --ink:#e4eef1; --muted:#96abb4; --line:#294049;
+    --claw:#ff7a5c; --claw-ink:#1d0a05; --tide:#5cc4cf; --tide-soft:#143840;
+    --ok:#5fcf97; --warn:#f0b955; --deny:#ff8a80; --ok-soft:#123324; --warn-soft:#3a2c0c; --deny-soft:#3d1815;
+    --code-bg:#081116; --code-ink:#d7e6ea; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0c181e; --surface:#13232b; --sunk:#0a1419; --ink:#e4eef1; --muted:#96abb4; --line:#294049;
+  --claw:#ff7a5c; --claw-ink:#1d0a05; --tide:#5cc4cf; --tide-soft:#143840;
+  --ok:#5fcf97; --warn:#f0b955; --deny:#ff8a80; --ok-soft:#123324; --warn-soft:#3a2c0c; --deny-soft:#3d1815;
+  --code-bg:#081116; --code-ink:#d7e6ea; color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--body);font-size:16px;line-height:1.7;margin:0;word-break:keep-all;overflow-wrap:anywhere}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+.wrap{max-width:1040px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);text-wrap:balance;line-height:1.3;margin:0}
+h1{font-size:clamp(1.9rem,5vw,2.9rem);font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(1.4rem,3.4vw,1.9rem);font-weight:700}
+h3{font-size:1.08rem;font-weight:700}
+p{margin:0;max-width:66ch}
+a{color:var(--tide);text-underline-offset:3px}
+code,kbd{font-family:var(--mono);font-size:.88em;background:var(--sunk);padding:.08em .35em;border-radius:4px}
+pre{font-family:var(--mono);font-size:.84rem;line-height:1.6;background:var(--code-bg);color:var(--code-ink);padding:14px 16px;border-radius:8px;overflow-x:auto;margin:0}
+pre code{background:none;padding:0;font-size:inherit;color:inherit}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--tide);outline-offset:2px}
+.eyebrow{font-family:var(--mono);font-size:.74rem;letter-spacing:.12em;text-transform:uppercase;color:var(--claw)}
+.muted{color:var(--muted)}
+.small{font-size:.86rem}
+
+/* top bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;gap:12px;align-items:center;padding-block:8px}
+.bar nav{display:flex;gap:4px;overflow-x:auto;min-width:0;flex:1;scrollbar-width:none}
+.bar nav a{white-space:nowrap;text-decoration:none;color:var(--muted);font-size:.86rem;padding:5px 9px;border-radius:6px}
+.bar nav a:hover{color:var(--ink);background:var(--sunk)}
+.seg{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex:none}
+.seg button{border:0;background:transparent;padding:5px 10px;font-size:.84rem;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--bg)}
+
+/* hero */
+.hero{padding-block:44px 28px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+.hero p.lead{font-size:1.08rem}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:0;border-top:2px solid var(--ink);border-bottom:1px solid var(--line);margin:0;padding:0}
+.facts div{padding:12px 14px 12px 0}
+.facts dt{font-size:.78rem;color:var(--muted)}
+.facts dd{margin:0;font-family:var(--mono);font-size:.98rem;font-weight:500}
+
+section{padding-block:36px;border-top:1px solid var(--line);display:grid;gap:18px;grid-template-columns:minmax(0,1fr)}
+section>*,.hero>*{min-width:0}
+.sec-head{display:flex;gap:12px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap}
+.sec-head>div{display:grid;gap:4px;min-width:0}
+.listen{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:4px 12px;font-size:.82rem;flex:none}
+.listen[aria-pressed="true"]{background:var(--tide);color:var(--bg);border-color:var(--tide)}
+
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:18px;display:grid;gap:14px;min-width:0}
+.panel-title{font-family:var(--mono);font-size:.76rem;letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.lens{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.lens>div{border-left:3px solid var(--tide);padding-left:12px;display:grid;gap:4px;align-content:start}
+.lens>div.dev{border-left-color:var(--claw)}
+.lens b{font-size:.8rem;font-family:var(--mono);letter-spacing:.06em}
+body[data-aud="pm"] .dev,body[data-aud="dev"] .pm{display:none}
+.ref{font-size:.8rem;color:var(--muted)}
+.ref a{color:var(--muted)}
+
+/* architecture map */
+.map{display:grid;grid-template-columns:1fr auto 1.25fr auto 1fr;gap:10px;align-items:stretch}
+.col{display:grid;gap:8px;align-content:start;min-width:0}
+.col>span{font-size:.78rem;color:var(--muted);font-family:var(--mono)}
+.arrow{align-self:center;color:var(--muted);font-family:var(--mono)}
+.gw{border:2px solid var(--tide);border-radius:10px;padding:10px;background:var(--tide-soft)}
+.node{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 10px;font-size:.9rem;line-height:1.35;width:100%}
+.node small{display:block;color:var(--muted);font-size:.76rem}
+.node[aria-pressed="true"]{border-color:var(--claw);box-shadow:inset 0 0 0 1px var(--claw)}
+.detail{border-top:1px dashed var(--line);padding-top:14px;display:grid;gap:8px}
+@media (max-width:720px){.map{grid-template-columns:1fr}.arrow{justify-self:center;transform:rotate(90deg)}}
+
+/* journey */
+.steps{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.steps button{flex:1 0 104px;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px;text-align:left;font-size:.82rem;line-height:1.3;display:grid;gap:2px}
+.steps button i{font-style:normal;font-family:var(--mono);font-size:.72rem;color:var(--muted)}
+.steps button[aria-current="step"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.steps button[aria-current="step"] i{color:inherit;opacity:.7}
+.steps button.done{border-color:var(--tide)}
+.ctrl{display:flex;gap:8px;flex-wrap:wrap}
+.btn{border:1px solid var(--ink);background:var(--ink);color:var(--bg);border-radius:8px;padding:7px 14px;font-size:.9rem}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+.btn:disabled{opacity:.45;cursor:default}
+
+/* simulator */
+.sim{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:18px}
+@media (max-width:760px){.sim{grid-template-columns:1fr}}
+.field{display:grid;gap:4px}
+.field label,.field legend{font-size:.82rem;color:var(--muted);padding:0}
+fieldset{border:0;margin:0;padding:0;display:grid;gap:4px}
+select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 8px;max-width:100%}
+.checks{display:flex;flex-wrap:wrap;gap:6px 14px}
+.checks label{font-size:.88rem;color:var(--ink);font-family:var(--mono);display:flex;gap:6px;align-items:center}
+.rows{display:grid;gap:8px}
+.row{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;align-items:start;border-bottom:1px solid var(--line);padding-bottom:8px}
+.row:last-child{border-bottom:0;padding-bottom:0}
+.row code{justify-self:start}
+.row div{display:grid;gap:2px;font-size:.88rem}
+.pill{justify-self:start;font-size:.78rem;font-weight:600;padding:1px 9px;border-radius:999px}
+.pill.ok{background:var(--ok-soft);color:var(--ok)}
+.pill.warn{background:var(--warn-soft);color:var(--warn)}
+.pill.deny{background:var(--deny-soft);color:var(--deny)}
+.verdict{border-radius:8px;padding:10px 12px;font-size:.9rem}
+.verdict.ok{background:var(--ok-soft);color:var(--ok)}
+.verdict.warn{background:var(--warn-soft);color:var(--warn)}
+.verdict.deny{background:var(--deny-soft);color:var(--deny)}
+
+/* pairing */
+.chat{display:grid;gap:8px;background:var(--sunk);border-radius:8px;padding:12px;min-height:120px;align-content:start}
+.msg{max-width:85%;padding:7px 11px;border-radius:12px;font-size:.9rem;background:var(--surface);border:1px solid var(--line);justify-self:start}
+.msg.bot{justify-self:end;background:var(--tide-soft);border-color:transparent}
+.msg.sys{justify-self:center;background:transparent;border:0;color:var(--muted);font-size:.8rem;max-width:100%}
+.queue{display:grid;gap:6px}
+.queue div{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:.88rem}
+
+/* finance */
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:6px 12px;font-size:.88rem}
+.tabs button[aria-selected="true"]{background:var(--claw);color:var(--claw-ink);border-color:var(--claw)}
+.tag{display:inline-block;font-size:.74rem;font-family:var(--mono);padding:1px 8px;border-radius:4px;border:1px solid currentColor}
+.tag.official{color:var(--ok)} .tag.design{color:var(--warn)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px}
+.two>div{display:grid;gap:8px;align-content:start;min-width:0}
+ul.plain{margin:0;padding-left:1.1em;display:grid;gap:4px;font-size:.93rem}
+table{border-collapse:collapse;width:100%;font-size:.9rem}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.78rem;color:var(--muted);font-weight:500}
+.scroll{overflow-x:auto}
+
+/* checklist + quiz */
+.todo{display:grid;gap:8px}
+.todo label{display:grid;grid-template-columns:auto minmax(0,1fr);gap:10px;align-items:start;font-size:.93rem}
+.todo input{margin-top:.4em}
+.meter{height:6px;background:var(--sunk);border-radius:3px;overflow:hidden}
+.meter span{display:block;height:100%;background:var(--tide);width:0;transition:width .25s}
+.q{display:grid;gap:8px}
+.opts{display:grid;gap:6px}
+.opts button{text-align:left;border:1px solid var(--line);background:var(--bg);border-radius:8px;padding:8px 12px;font-size:.92rem}
+.opts button.right{border-color:var(--ok);background:var(--ok-soft);color:var(--ok)}
+.opts button.wrong{border-color:var(--deny);background:var(--deny-soft);color:var(--deny)}
+.src{display:grid;gap:6px;font-size:.88rem;margin:0;padding-left:1.2em}
+.src code{font-size:.82em}
+footer{padding-block:28px 48px;border-top:1px solid var(--line);color:var(--muted);font-size:.84rem}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<div class="bar"><div class="wrap">
+  <nav aria-label="섹션">
+    <a href="#what">개요</a><a href="#arch">구조</a><a href="#journey">메시지 흐름</a><a href="#policy">정책 실습</a><a href="#pairing">페어링</a><a href="#finance">금융 적용</a><a href="#check">체크리스트</a><a href="#quiz">퀴즈</a><a href="#sources">출처</a>
+  </nav>
+  <div class="seg" role="group" aria-label="관점 선택">
+    <button type="button" data-aud="both" aria-pressed="true">공통</button>
+    <button type="button" data-aud="pm" aria-pressed="false">PM</button>
+    <button type="button" data-aud="dev" aria-pressed="false">개발자</button>
+  </div>
+</div></div>
+
+<div class="wrap">
+<header class="hero" id="what">
+  <span class="eyebrow">시청각 학습 자료 · v2026.11.12 소스 기준</span>
+  <h1>OpenClaw는 채팅으로 일하는 AI 에이전트의 관제탑입니다</h1>
+  <p class="lead">OpenClaw는 내 컴퓨터에서 실행되는 오픈소스 AI 비서입니다. Slack, Teams, Telegram, WhatsApp 같은 메신저로 말을 걸면 <strong>Gateway</strong>라는 프로세스 하나가 메시지를 받아 모델을 부르고, 도구를 실행하고, 답을 돌려줍니다. 이 자료는 그 구조와 통제 장치를 직접 눌러 보며 익히고, 금융 업무에 적용할 때 무엇을 설정하고 무엇을 조심해야 하는지 정리합니다.</p>
+  <dl class="facts">
+    <div><dt>라이선스</dt><dd>MIT</dd></div>
+    <div><dt>운영 주체</dt><dd>OpenClaw Foundation</dd></div>
+    <div><dt>Gateway 기본 주소</dt><dd>127.0.0.1:18789</dd></div>
+    <div><dt>샌드박스 기본값</dt><dd>off</dd></div>
+    <div><dt>검증한 커밋</dt><dd>e255cb7</dd></div>
+  </dl>
+  <div class="lens">
+    <div class="pm"><b>PM 관점</b><span>유료 등급이나 호스팅 서비스가 없는 재단 프로젝트입니다. 상태·메모리·자격 증명은 우리 장비에 남고, 프롬프트는 우리가 고른 모델 제공자와 메신저로만 나갑니다. 도입 판단의 핵심은 기능 목록이 아니라 신뢰 경계를 어디에 두느냐입니다.</span></div>
+    <div class="dev"><b>개발자 관점</b><span>TypeScript pnpm 모노레포입니다. 채널·모델 제공자·메모리·음성이 모두 플러그인이고(<code>extensions/</code> 190개 이상), 코어는 WebSocket 제어면과 세션·정책·스케줄러를 담당합니다. 설치는 <code>npm install -g openclaw@latest</code> 후 <code>openclaw onboard --install-daemon</code>.</span></div>
+  </div>
+  <p class="ref">근거: <a href="#s-readme">README</a>, <a href="#s-why">Why OpenClaw</a>, <a href="#s-pkg">package.json</a></p>
+</header>
+
+<section id="arch">
+  <div class="sec-head">
+    <div><span class="eyebrow">구조</span><h2>Gateway 하나가 모든 접점을 소유합니다</h2></div>
+    <button type="button" class="listen" data-say="오픈클로의 중심은 게이트웨이입니다. 메신저 채널, 운영자 클라이언트, 기기 노드가 모두 같은 웹소켓 서버에 붙습니다. 게이트웨이는 인증과 페어링, 세션 순서, 도구 정책, 예약 작업, 감사 기록을 맡고, 실제 도구 실행은 호스트나 샌드박스로 보냅니다. 상자를 눌러 각 부품의 역할을 확인해 보세요.">듣기</button>
+  </div>
+  <p>호스트 한 대에 Gateway는 하나입니다. 메신저 채널, 운영자 도구(CLI·웹 UI·앱), 기기 노드가 모두 같은 WebSocket 서버에 연결됩니다. 아래 상자를 누르면 각 부품이 하는 일과 근거 문서를 볼 수 있습니다.</p>
+  <div class="panel">
+    <span class="panel-title">아키텍처 지도 · 상자를 눌러 보세요</span>
+    <div class="map">
+      <div class="col"><span>들어오는 쪽</span>
+        <button type="button" class="node" data-n="channels">채널<small>Slack · Teams · Telegram · WhatsApp …</small></button>
+        <button type="button" class="node" data-n="clients">운영자 클라이언트<small>CLI · Control UI · TUI · 앱</small></button>
+        <button type="button" class="node" data-n="nodes">노드<small>macOS · iOS · Android · headless</small></button>
+      </div>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div class="col gw"><span>Gateway (신뢰 영역)</span>
+        <button type="button" class="node" data-n="auth">인증 · 페어링<small>기기 신원, DM 정책</small></button>
+        <button type="button" class="node" data-n="session">세션 컨트롤러<small>세션별 직렬 실행, 큐</small></button>
+        <button type="button" class="node" data-n="policy">도구 정책 · 승인<small>allow / deny, exec 승인</small></button>
+        <button type="button" class="node" data-n="sched">스케줄러<small>자동화, 웹훅</small></button>
+        <button type="button" class="node" data-n="audit">감사 원장 · 시크릿<small>메타데이터 기록, SecretRef</small></button>
+      </div>
+      <span class="arrow" aria-hidden="true">→</span>
+      <div class="col"><span>실행·바깥쪽</span>
+        <button type="button" class="node" data-n="model">모델 제공자<small>호스팅 모델 · 로컬 모델</small></button>
+        <button type="button" class="node" data-n="sandbox">도구 실행 위치<small>호스트 또는 샌드박스</small></button>
+        <button type="button" class="node" data-n="skills">스킬 · 플러그인 · 메모리<small>SKILL.md, MCP, MEMORY.md</small></button>
+      </div>
+    </div>
+    <div class="detail" id="nodeDetail" aria-live="polite"></div>
+  </div>
+</section>
+
+<section id="journey">
+  <div class="sec-head">
+    <div><span class="eyebrow">메시지 흐름</span><h2>메시지 한 건이 답이 되기까지</h2></div>
+    <button type="button" class="listen" data-say="메시지 한 건은 여덟 단계를 거칩니다. 채널이 받고, 발신자를 확인하고, 세션 순서를 잡고, 컨텍스트를 조립하고, 모델이 추론하고, 도구 정책을 통과한 도구만 실행하고, 답을 스트리밍하고, 마지막으로 저장하고 기록합니다. 통제는 모델에게 부탁하는 것이 아니라 코드가 강제합니다.">듣기</button>
+  </div>
+  <p>에이전트 루프는 세션마다 한 번에 한 턴씩 직렬로 실행됩니다. 재생을 누르거나 단계를 직접 눌러 따라가 보세요.</p>
+  <div class="panel">
+    <div class="steps" id="steps" role="list"></div>
+    <div id="stepBody" aria-live="polite" style="display:grid;gap:8px;min-height:9.5em;align-content:start"></div>
+    <div class="ctrl">
+      <button type="button" class="btn" id="play">재생</button>
+      <button type="button" class="btn ghost" id="prev">이전</button>
+      <button type="button" class="btn ghost" id="next">다음</button>
+    </div>
+  </div>
+  <p class="ref">근거: <a href="#s-loop">Agent loop</a>, <a href="#s-arch">Gateway architecture</a></p>
+</section>
+
+<section id="policy">
+  <div class="sec-head">
+    <div><span class="eyebrow">정책 실습</span><h2>세 가지 통제는 서로 다른 질문에 답합니다</h2></div>
+    <button type="button" class="listen" data-say="통제는 세 가지입니다. 샌드박스는 도구가 어디서 실행되는지를 정합니다. 도구 정책은 어떤 도구를 쓸 수 있는지를 정하고, 거부가 항상 이깁니다. 이엑스이씨 승인은 호스트에서 명령을 실행할 때 사람의 확인을 받을지를 정합니다. 기본값은 샌드박스 꺼짐, 승인 없음입니다. 설정을 바꿔 가며 결과를 확인해 보세요.">듣기</button>
+  </div>
+  <div class="scroll"><table>
+    <thead><tr><th>통제</th><th>답하는 질문</th><th>설정 키</th><th>기본값</th></tr></thead>
+    <tbody>
+      <tr><td>샌드박스</td><td>도구가 <strong>어디서</strong> 실행되나</td><td><code>agents.defaults.sandbox.mode</code></td><td><code>off</code></td></tr>
+      <tr><td>도구 정책</td><td><strong>어떤</strong> 도구를 쓸 수 있나</td><td><code>tools.profile</code>, <code>tools.allow</code>, <code>tools.deny</code></td><td>deny가 항상 우선</td></tr>
+      <tr><td>exec 승인</td><td>호스트 명령에 <strong>사람 확인</strong>이 필요한가</td><td><code>tools.exec.mode</code></td><td><code>full</code> (묻지 않음)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="panel">
+    <span class="panel-title">정책 시뮬레이터 · 학습용 단순화 모델</span>
+    <div class="sim">
+      <form id="simForm" class="rows" onsubmit="return false">
+        <div class="field"><label for="who">누가 말을 걸었나</label>
+          <select id="who"><option value="owner">소유자의 DM (main 세션)</option><option value="group">그룹 채팅의 비소유자 (non-main 세션)</option></select></div>
+        <div class="field"><label for="sbx">sandbox.mode</label>
+          <select id="sbx"><option value="off">off — 호스트에서 실행</option><option value="non-main">non-main — main 외 세션만 샌드박스</option><option value="all">all — 전부 샌드박스</option></select></div>
+        <fieldset><legend>tools.deny (거부할 도구 그룹)</legend>
+          <div class="checks">
+            <label><input type="checkbox" id="d-runtime" value="runtime">group:runtime</label>
+            <label><input type="checkbox" id="d-fs" value="fs">group:fs</label>
+            <label><input type="checkbox" id="d-web" value="web">group:web</label>
+            <label><input type="checkbox" id="d-automation" value="automation">group:automation</label>
+            <label><input type="checkbox" id="d-messaging" value="messaging">group:messaging</label>
+          </div></fieldset>
+        <div class="field"><label for="execMode">tools.exec.mode</label>
+          <select id="execMode"><option value="full">full — 묻지 않고 실행</option><option value="auto">auto — 허용목록 외는 검토</option><option value="ask">ask — 허용목록 외는 사람에게 질문</option><option value="allowlist">allowlist — 허용목록만 실행</option><option value="deny">deny — 호스트 exec 차단</option></select></div>
+        <div class="checks"><label style="font-family:var(--body)"><input type="checkbox" id="listed">실행하려는 명령이 허용목록에 있음</label></div>
+        <div class="ctrl"><button type="button" class="btn ghost" id="presetDefault">기본값</button><button type="button" class="btn ghost" id="presetHard">강화 구성</button></div>
+      </form>
+      <div class="rows">
+        <div id="simRows" class="rows" aria-live="polite"></div>
+        <div id="simVerdict" class="verdict"></div>
+      </div>
+    </div>
+    <p class="small muted">실제 판정에는 제공자별 정책, 에이전트별 재정의, 운영자 역할 등이 더 관여합니다. 운영 환경에서는 <code>openclaw sandbox explain</code>과 <code>openclaw security audit</code>로 확인하세요.</p>
+  </div>
+  <div class="lens">
+    <div class="pm"><b>PM 관점</b><span>"AI에게 하지 말라고 지시했다"는 통제가 아닙니다. 요구사항에는 어떤 도구 그룹을 막을지, 어떤 행동에 사람 승인이 필요한지를 설정 항목으로 적어야 합니다. 기본 설치는 신뢰하는 1인 운영자를 가정하므로 팀 배포는 별도 강화 작업이 일정에 들어가야 합니다.</span></div>
+    <div class="dev"><b>개발자 관점</b><span>도구 정책은 이름으로 걸러낼 뿐 <code>exec</code> 내부의 부작용은 보지 않습니다. <code>exec</code>를 열어 두면 <code>write</code>를 막아도 셸로 파일을 쓸 수 있습니다. 이전 방식인 <code>tools.exec.security</code>/<code>ask</code> 쌍과 <code>mode</code>를 섞어 쓰면 설정 패치가 거부됩니다.</span></div>
+  </div>
+  <p class="ref">근거: <a href="#s-svt">Sandbox vs tool policy vs elevated</a>, <a href="#s-exec">Exec approvals</a>, <a href="#s-hard">Hardened baselines</a>, <a href="#c-exec">exec-approvals-config.ts</a></p>
+</section>
+
+<section id="pairing">
+  <div class="sec-head">
+    <div><span class="eyebrow">페어링</span><h2>모르는 사람의 DM은 처리하지 않습니다</h2></div>
+    <button type="button" class="listen" data-say="디엠 정책이 페어링이면, 모르는 발신자의 메시지는 모델에 전달되지 않습니다. 대신 여덟 글자 코드가 발급되고, 운영자가 승인해야 대화가 시작됩니다. 코드는 한 시간 뒤 만료되고, 대기 요청은 채널 계정마다 세 건까지만 유지됩니다.">듣기</button>
+  </div>
+  <p>DM 정책이 <code>pairing</code>이면 처음 보는 발신자는 8자리 코드를 받고, 운영자가 승인하기 전까지 메시지는 모델에 전달되지 않습니다. 코드는 1시간 뒤 만료되고 대기 요청은 채널 계정당 3건으로 제한됩니다.</p>
+  <div class="panel">
+    <span class="panel-title">DM 페어링 체험</span>
+    <div class="two">
+      <div>
+        <div class="chat" id="chat"></div>
+        <div class="ctrl"><button type="button" class="btn" id="newDm">새 발신자가 DM 보내기</button><button type="button" class="btn ghost" id="resetDm">초기화</button></div>
+      </div>
+      <div>
+        <h3>운영자 승인 대기열</h3>
+        <div class="queue" id="queue"></div>
+        <pre><code id="pairCmd">openclaw pairing approve &lt;channel&gt; &lt;code&gt;</code></pre>
+        <p class="small muted">승인은 DM 접근만 허용합니다. 그룹 접근은 별도 허용목록과 멘션 게이트로 관리합니다.</p>
+      </div>
+    </div>
+  </div>
+  <p class="ref">근거: <a href="#s-pair">Pairing</a>, <a href="#c-pair">pairing-store-model.ts</a>, <a href="#c-dm">dm-access.ts</a></p>
+</section>
+
+<section id="finance">
+  <div class="sec-head">
+    <div><span class="eyebrow">금융 적용</span><h2>금융 업무에 붙일 때의 네 가지 그림</h2></div>
+    <button type="button" class="listen" data-say="금융 적용 사례는 네 가지입니다. 첫 번째는 공식 문서에 실린 거래 데이터 처리 예시이고, 나머지 세 가지는 문서화된 기능을 조합한 설계 시나리오입니다. 공통 원칙은 분석은 자동으로, 돈과 외부 발신은 사람 승인으로, 신뢰할 수 없는 문서는 읽기 전용 에이전트로 분리하는 것입니다.">듣기</button>
+  </div>
+  <p>공식 문서에 금융 사례로 직접 실린 것은 상시 지시(standing orders)의 거래 데이터 처리 예시와 결제 승인 범위입니다. 나머지는 문서화된 기능을 조합해 구성한 설계 시나리오이며, 운영 사례로 보고된 것이 아닙니다. 탭마다 구분해 표시했습니다.</p>
+  <div class="panel">
+    <div class="tabs" role="tablist" id="finTabs"></div>
+    <div id="finBody" role="tabpanel" style="display:grid;gap:14px"></div>
+  </div>
+  <h3>금융권이 먼저 알아야 할 한계</h3>
+  <div class="scroll"><table>
+    <thead><tr><th>문서가 밝히는 사실</th><th>금융 업무에서의 의미</th></tr></thead>
+    <tbody>
+      <tr><td>Gateway 하나는 신뢰 영역 하나입니다. 서로 적대적일 수 있는 사용자를 한 Gateway에서 격리하지 않습니다.</td><td>정보 교류가 차단되어야 하는 부서(예: 자문 부서와 운용 부서)는 Gateway·자격 증명·OS 사용자를 따로 둡니다.</td></tr>
+      <tr><td>샌드박스와 exec 승인은 기본적으로 꺼져 있습니다.</td><td>기본 설치 그대로 업무망에 올리지 않습니다. 강화 구성과 <code>openclaw security audit</code> 통과를 배포 조건으로 둡니다.</td></tr>
+      <tr><td>감사 원장은 메타데이터만 저장합니다. 프롬프트, 메시지 본문, 도구 인자와 결과는 남기지 않습니다.</td><td>누가 언제 무엇을 실행했는지는 추적되지만, 대화 내용 보존 의무가 있다면 별도 기록 체계가 필요합니다.</td></tr>
+      <tr><td>프롬프트는 설정한 모델 제공자와 채널로 전송됩니다.</td><td>고객 정보가 들어가는 업무는 로컬 모델 또는 계약된 제공자만 쓰도록 제공자 플러그인을 제한합니다.</td></tr>
+      <tr><td>네이티브 플러그인은 Gateway 프로세스 안에서 실행되며 샌드박스되지 않습니다.</td><td><code>plugins.allow</code>로 허용 목록을 고정하고 버전을 핀으로 묶습니다.</td></tr>
+      <tr><td>프롬프트 인젝션은 발신자가 아니라 읽는 콘텐츠에서도 들어옵니다.</td><td>외부 리포트·메일·웹 문서는 도구가 없는 reader 에이전트가 먼저 요약하게 합니다.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="small muted">국내 금융 규제(망분리, 개인신용정보 처리, 전자금융 관련 요건 등)에 대한 적합성은 이 자료의 검증 범위가 아닙니다. 준법·보안 부서의 별도 검토가 필요합니다.</p>
+  <p class="ref">근거: <a href="#s-standing">Standing orders</a>, <a href="#s-perm">Plugin permission requests</a>, <a href="#s-sec">Security</a>, <a href="#s-audit">Audit history</a>, <a href="#s-pi">Prompt injection</a>, <a href="#s-why">Why OpenClaw</a></p>
+</section>
+
+<section id="check">
+  <div class="sec-head">
+    <div><span class="eyebrow">체크리스트</span><h2>금융 파일럿 전 강화 구성 점검</h2></div>
+  </div>
+  <p>Why OpenClaw 문서의 "hardened setup" 항목을 점검표로 옮겼습니다. 체크 상태는 이 브라우저에만 저장됩니다.</p>
+  <div class="panel">
+    <div class="meter" aria-hidden="true"><span id="meter"></span></div>
+    <span class="small muted" id="meterText"></span>
+    <div class="todo" id="todo"></div>
+  </div>
+  <div class="dev"><pre><code>// 60초 강화 기준선 (docs/gateway/security/hardened-baseline.md 발췌)
+{
+  gateway: { mode: "local", bind: "loopback",
+             auth: { mode: "token", token: "replace-with-long-random-token" } },
+  session: { dmScope: "per-channel-peer" },
+  tools: {
+    profile: "messaging",
+    deny: ["group:automation", "group:runtime", "group:fs",
+           "sessions_spawn", "sessions_send"],
+    fs: { workspaceOnly: true },
+    elevated: { enabled: false },
+    agentToAgent: { enabled: false },
+  },
+  channels: { whatsapp: { dmPolicy: "pairing",
+              groups: { "*": { requireMention: true } } } },
+}</code></pre></div>
+</section>
+
+<section id="quiz">
+  <div class="sec-head">
+    <div><span class="eyebrow">퀴즈</span><h2>다섯 문제로 확인하기</h2></div>
+    <span class="small muted" id="score"></span>
+  </div>
+  <div class="panel" id="quizBox" style="gap:22px"></div>
+</section>
+
+<section id="sources">
+  <div class="sec-head"><div><span class="eyebrow">출처</span><h2>검증한 문서와 소스코드</h2></div></div>
+  <p>모든 내용은 2026-12-01에 <code>openclaw/openclaw</code> 저장소 커밋 <code>e255cb7</code>(패키지 버전 2026.11.12)을 내려받아 대조했습니다. 공식 문서는 저장소의 <code>docs/</code> 원본을 읽었고, 같은 내용이 docs.openclaw.ai에 게시됩니다. 수치와 기본값은 소스코드에서 다시 확인했습니다.</p>
+  <div class="two">
+    <div><h3>공식 문서</h3><ol class="src" id="srcDocs"></ol></div>
+    <div><h3>소스코드</h3><ol class="src" id="srcCode"></ol></div>
+  </div>
+  <p class="small muted">이후 릴리스에서 기본값과 설정 키가 바뀔 수 있습니다. 적용 전에 설치한 버전의 문서를 확인하세요. Why OpenClaw 문서의 일부 비교 수치는 2026-08-27 스냅샷 기준이라고 문서가 직접 밝히고 있습니다.</p>
+</section>
+
+<footer>OpenClaw 학습 가이드 · PM·개발자 공통 · 비공식 학습 자료이며 OpenClaw Foundation과 무관합니다.</footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var GH="https://github.com/openclaw/openclaw/blob/e255cb724e32e74b67bd4538255293fd26a1cba3/";
+var DOC="https://docs.openclaw.ai/";
+function $(id){return document.getElementById(id);}
+function el(tag,attrs,html){var e=document.createElement(tag);if(attrs)for(var k in attrs)e.setAttribute(k,attrs[k]);if(html!=null)e.innerHTML=html;return e;}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+
+/* ---------- audience toggle ---------- */
+var audBtns=document.querySelectorAll(".seg button");
+function setAud(a){document.body.setAttribute("data-aud",a);audBtns.forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.aud===a));});store("oc-aud",a);}
+audBtns.forEach(function(b){b.addEventListener("click",function(){setAud(b.dataset.aud);});});
+setAud(store("oc-aud")||"both");
+
+/* ---------- narration ---------- */
+var synth=window.speechSynthesis,listens=document.querySelectorAll(".listen");
+if(!synth||typeof SpeechSynthesisUtterance==="undefined"){listens.forEach(function(b){b.hidden=true;});}
+else listens.forEach(function(b){b.setAttribute("aria-pressed","false");b.addEventListener("click",function(){
+  var on=b.getAttribute("aria-pressed")==="true";synth.cancel();
+  listens.forEach(function(x){x.setAttribute("aria-pressed","false");x.textContent="듣기";});
+  if(on)return;
+  var u=new SpeechSynthesisUtterance(b.dataset.say);u.lang="ko-KR";u.rate=1;
+  u.onend=u.onerror=function(){b.setAttribute("aria-pressed","false");b.textContent="듣기";};
+  b.setAttribute("aria-pressed","true");b.textContent="멈춤";
+  try{synth.speak(u);}catch(e){u.onend();}
+});});
+
+/* ---------- architecture map ---------- */
+var NODES={
+ channels:{t:"채널",b:"메신저와의 연결은 Gateway만 엽니다. WhatsApp(Baileys), Telegram(grammY), Slack, Discord, Signal, iMessage, WebChat 등이 플러그인으로 붙습니다. 들어오는 메시지는 신뢰할 수 없는 입력으로 취급합니다.",pm:"사용자는 새 앱을 배우지 않고 쓰던 메신저에서 일합니다. 어떤 채널을 열지가 곧 노출 범위입니다.",dev:"채널은 <code>extensions/</code>의 플러그인입니다. 그룹은 허용목록과 <code>requireMention</code>으로 범위를 좁힙니다.",ref:["s-arch","s-sec"]},
+ clients:{t:"운영자 클라이언트",b:"CLI, Control UI(웹), TUI, macOS 앱이 WebSocket으로 Gateway에 붙어 상태를 보고 명령을 보냅니다. 첫 프레임은 반드시 <code>connect</code>이고, 이후 요청·응답·이벤트 프레임을 주고받습니다.",pm:"팀원이 같은 세션을 열어 보고, 이어받고, 누가 프롬프트를 넣었는지 확인할 수 있습니다.",dev:"프레임 형식은 <code>{type:\"req\", id, method, params}</code> → <code>{type:\"res\", id, ok, payload|error}</code>. 스키마는 TypeBox로 정의되고 JSON Schema와 Swift 모델이 생성됩니다. <code>send</code>, <code>agent</code>처럼 부작용이 있는 메서드는 멱등 키가 필요합니다.",ref:["s-arch","c-frames"]},
+ nodes:{t:"노드",b:"휴대폰이나 다른 컴퓨터가 <code>role: node</code>로 같은 서버에 접속해 카메라, 화면 녹화, 위치 같은 기기 기능을 명령으로 제공합니다.",pm:"에이전트가 기기 기능을 쓸 수 있게 되는 지점입니다. 업무용 배포에서는 필요한 노드만 페어링합니다.",dev:"노드는 connect 시 caps/commands/permissions를 선언합니다. 페어링은 기기 단위이며 승인 정보는 기기 페어링 저장소에 있습니다.",ref:["s-arch"]},
+ auth:{t:"인증 · 페어링",b:"모든 WebSocket 클라이언트는 기기 신원을 제시하고 <code>connect.challenge</code> nonce에 서명합니다. 새 기기는 승인을 받아야 하며, 같은 호스트의 루프백 연결만 자동 승인될 수 있습니다. 채팅 쪽에서는 DM 정책(pairing · allowlist · open · disabled)이 누가 말을 걸 수 있는지 정합니다.",pm:"접근은 기본 거부에서 시작합니다. 누가 승인 권한을 갖는지를 운영 절차로 정해야 합니다.",dev:"<code>gateway.auth.*</code>는 로컬·원격 모든 연결에 적용됩니다. 원격 접속은 Tailscale/VPN 또는 SSH 터널이 권장 경로입니다.",ref:["s-arch","s-pair","c-dm"]},
+ session:{t:"세션 컨트롤러",b:"턴은 세션별로 직렬화된 뒤 전역 용량에 들어갑니다. 실행 중 새 메시지가 오면 채널의 큐 모드(steer · followup · collect · interrupt)가 처리 방식을 정합니다.",pm:"같은 대화에서 에이전트가 두 작업을 동시에 뒤섞어 실행하지 않습니다.",dev:"스트리밍 전에 <code>activeWriterRunId</code>를 기록하고, 모든 트랜스크립트 쓰기가 <code>expectedWriterRunId</code>를 검증합니다. 밀려난 실행은 낡은 데이터를 커밋할 수 없습니다.",ref:["s-loop"]},
+ policy:{t:"도구 정책 · 승인",b:"어떤 도구가 모델에게 보이는지는 프로필과 allow/deny로 결정되고, deny가 항상 이깁니다. 호스트 명령은 <code>tools.exec.mode</code>에 따라 차단·허용목록·사람 승인 중 하나로 처리됩니다. 플러그인은 결제·메시지 발송·외부 게시에 대해 금액과 수신자를 명시한 승인을 요청할 수 있습니다.",pm:"사람 승인이 필요한 행동을 설정으로 고정할 수 있습니다. 아래 정책 실습에서 직접 바꿔 보세요.",dev:"그룹 표기: <code>group:runtime</code>(exec, process, code_execution), <code>group:fs</code>(read, write, edit, apply_patch), <code>group:web</code>, <code>group:automation</code>(cron, gateway) 등.",ref:["s-svt","s-exec","s-perm"]},
+ sched:{t:"스케줄러",b:"Gateway 커널이 스케줄러 하나를 소유합니다. 자동화(예약 작업), 웹훅, Gmail PubSub 트리거가 에이전트를 깨우고 결과를 채널이나 웹훅으로 보냅니다. 이전의 heartbeat 모니터는 일반 자동화 작업으로 이전되었습니다.",pm:"사람이 말을 걸지 않아도 정해진 시각이나 이벤트에 일하는 능동형 업무를 만들 수 있습니다.",dev:"<code>openclaw automations create …</code> (<code>openclaw cron</code>은 별칭). 채팅에서 비소유자는 <code>cron</code>·<code>gateway</code> 도구를 쓸 수 없습니다.",ref:["s-cron","s-hard"]},
+ audit:{t:"감사 원장 · 시크릿",b:"감사 원장은 어떤 에이전트가 언제 실행되어 어떻게 끝났는지, 어떤 도구 동작을 했는지를 메타데이터로 남깁니다. 프롬프트, 메시지 본문, 도구 인자와 결과는 저장하지 않습니다. 자격 증명은 SecretRef(env · file · exec · store)로 설정 파일 밖에 둘 수 있습니다.",pm:"감사 기록은 '무엇이 일어났나'의 증빙이지 '무슨 말이 오갔나'의 보관소가 아닙니다.",dev:"<code>openclaw audit --run &lt;id&gt; --explain</code>으로 실행 단위 조회, <code>openclaw secrets audit --check</code>를 CI에 넣어 평문 잔존을 막습니다. 평문 자격 증명은 에이전트가 읽을 수 있는 파일에 있으면 노출됩니다.",ref:["s-audit","s-secrets","c-secret"]},
+ model:{t:"모델 제공자",b:"호스팅 모델과 로컬 모델이 모두 플러그인입니다. Claude Code, Codex 같은 벤더의 에이전트 하니스도 런타임으로 붙일 수 있고, 채널·세션·정책은 OpenClaw가 계속 소유합니다.",pm:"특정 모델 회사에 묶이지 않습니다. 다만 도구를 쓰는 에이전트에는 최신 상위 모델을 쓰라는 것이 문서의 권고입니다. 작은 모델은 프롬프트 인젝션에 더 취약합니다.",dev:"제공자·모델별로 도구 정책을 따로 걸 수 있습니다(<code>tools.byProvider[\"provider/model\"]</code>).",ref:["s-why","s-pi"]},
+ sandbox:{t:"도구 실행 위치",b:"Gateway 프로세스는 항상 호스트에 남고, 샌드박스를 켜면 도구 실행만 격리 환경으로 옮겨집니다. 모드는 <code>off</code> · <code>non-main</code> · <code>all</code>, 워크스페이스 접근은 <code>none</code> · <code>ro</code> · <code>rw</code>입니다. 백엔드는 Docker, Podman, SSH, OpenShell 등입니다.",pm:"문서 스스로 '완벽한 보안 경계는 아니다'라고 밝힙니다. 모델이 실수했을 때 피해 범위를 줄이는 장치로 이해하세요.",dev:"<code>docker.binds</code>는 샌드박스를 관통합니다. <code>/var/run/docker.sock</code>을 마운트하면 호스트 제어권을 넘기는 것과 같습니다.",ref:["s-sbx","s-svt","c-sbx"]},
+ skills:{t:"스킬 · 플러그인 · 메모리",b:"스킬은 도구 사용법을 가르치는 <code>SKILL.md</code> 마크다운 파일입니다. 플러그인은 채널·도구·제공자를 추가하고, MCP 클라이언트/서버도 지원합니다. 메모리는 워크스페이스의 평범한 마크다운 파일(<code>MEMORY.md</code>, <code>USER.md</code>, 일자별 노트)이며 숨은 상태가 없습니다.",pm:"업무 절차를 문서로 써서 에이전트에게 가르칩니다. 메모리가 파일이라 검토와 삭제가 가능합니다.",dev:"스킬 우선순위는 워크스페이스 <code>skills/</code>가 가장 높습니다. ClawHub 설치물은 검사 상태를 확인하고, 네이티브 플러그인은 프로세스 내부에서 실행된다는 점을 기억하세요.",ref:["s-skills","s-mem","s-why"]}
+};
+var SRC={};
+function refLinks(ids){return ids.map(function(id){return '<a href="#'+id+'">'+(SRC[id]||id)+'</a>';}).join(", ");}
+var nodeBtns=document.querySelectorAll(".node");
+function showNode(k){var n=NODES[k];nodeBtns.forEach(function(b){b.setAttribute("aria-pressed",String(b.dataset.n===k));});
+  $("nodeDetail").innerHTML='<h3>'+n.t+'</h3><p>'+n.b+'</p><div class="lens"><div class="pm"><b>PM 관점</b><span>'+n.pm+'</span></div><div class="dev"><b>개발자 관점</b><span>'+n.dev+'</span></div></div><p class="ref">근거: '+refLinks(n.ref)+'</p>';}
+nodeBtns.forEach(function(b){b.addEventListener("click",function(){showNode(b.dataset.n);});});
+
+/* ---------- journey ---------- */
+var STEPS=[
+ ["수신","채널 플러그인이 메시지를 받습니다","Slack 스레드든 WhatsApp DM이든 Gateway가 연 연결로 들어옵니다. 이 시점의 메시지는 신뢰할 수 없는 입력입니다."],
+ ["접근 확인","발신자가 허용된 사람인지 봅니다","DM 정책이 pairing이면 모르는 발신자는 코드를 받고 여기서 멈춥니다. 그룹은 허용목록과 멘션 게이트를 통과해야 합니다."],
+ ["세션 큐","세션을 찾고 턴 순서를 잡습니다","<code>agent</code> RPC가 매개변수를 검증하고 세션을 확정한 뒤 <code>{ runId, acceptedAt }</code>을 즉시 돌려줍니다. 턴은 세션별로 한 번에 하나씩 실행됩니다."],
+ ["컨텍스트 조립","시스템 프롬프트를 만듭니다","OpenClaw 기본 프롬프트, 스킬 프롬프트, 부트스트랩 파일, 실행별 재정의를 합칩니다. 워크스페이스를 준비하고 샌드박스 대상이면 샌드박스 워크스페이스로 돌립니다."],
+ ["모델 추론","모델이 답하거나 도구를 요청합니다","모델과 인증 프로필을 정해 호출합니다. 어시스턴트 출력과 도구 이벤트가 스트림으로 흘러나옵니다."],
+ ["도구 실행","정책을 통과한 도구만 실행됩니다","도구 정책이 거부한 도구는 모델이 요청해도 실행되지 않습니다. 호스트 명령은 exec 모드에 따라 차단되거나 사람 승인을 기다립니다. 웹에서 가져온 내용은 <code>EXTERNAL_UNTRUSTED_CONTENT</code> 표식으로 감쌉니다."],
+ ["스트리밍","진행 상황과 답을 내보냅니다","이벤트는 <code>assistant</code>, <code>tool</code>, <code>lifecycle</code> 스트림으로 나뉘어 클라이언트에 전달됩니다. lifecycle 단계는 start, finishing, end, error입니다."],
+ ["저장 · 기록","트랜스크립트와 감사 기록을 남깁니다","쓰기 직전에 writer claim을 검증해 낡은 실행의 기록을 막습니다. 감사 원장에는 실행·도구·전달 결과가 메타데이터로 남습니다."]
+];
+var cur=0,timer=null,stepsEl=$("steps");
+STEPS.forEach(function(s,i){var b=el("button",{type:"button",role:"listitem"},"<i>"+(i+1)+" / "+STEPS.length+"</i>"+s[0]);b.addEventListener("click",function(){stop();go(i);});stepsEl.appendChild(b);});
+function go(i){cur=i;[].forEach.call(stepsEl.children,function(b,j){if(j===i)b.setAttribute("aria-current","step");else b.removeAttribute("aria-current");b.classList.toggle("done",j<i);});
+  $("stepBody").innerHTML="<h3>"+STEPS[i][1]+"</h3><p>"+STEPS[i][2]+"</p>";
+  $("prev").disabled=i===0;$("next").disabled=i===STEPS.length-1;
+  var b=stepsEl.children[i];if(timer&&b.scrollIntoView)stepsEl.scrollLeft=b.offsetLeft-stepsEl.offsetLeft-20;}
+function stop(){if(timer){clearInterval(timer);timer=null;}$("play").textContent="재생";}
+$("play").addEventListener("click",function(){if(timer){stop();return;}
+  if(cur===STEPS.length-1)go(0);$("play").textContent="일시정지";
+  timer=setInterval(function(){if(cur>=STEPS.length-1){stop();return;}go(cur+1);},3200);});
+$("prev").addEventListener("click",function(){stop();if(cur>0)go(cur-1);});
+$("next").addEventListener("click",function(){stop();if(cur<STEPS.length-1)go(cur+1);});
+
+/* ---------- policy simulator ---------- */
+function evaluate(s){
+  var sandboxed=s.sbx==="all"||(s.sbx==="non-main"&&s.who==="group");
+  var where=sandboxed?"샌드박스":"Gateway 호스트";
+  var out=[];
+  function row(tool,state,label,why){out.push({tool:tool,state:state,label:label,why:why});}
+  // exec
+  if(s.deny.runtime)row("exec","deny","차단","tools.deny의 group:runtime. deny는 항상 우선합니다.");
+  else if(sandboxed)row("exec","ok","샌드박스에서 실행","명령은 격리 환경 안에서 돕니다. 호스트 exec 정책은 호스트로 나갈 때 적용됩니다.");
+  else if(s.execMode==="deny")row("exec","deny","차단","tools.exec.mode: deny가 호스트 exec를 막습니다.");
+  else if(s.execMode==="full")row("exec","warn","호스트에서 바로 실행","확인 절차 없이 Gateway 호스트에서 실행됩니다.");
+  else if(s.listed)row("exec","ok","호스트에서 실행","허용목록에 있는 명령이라 바로 실행됩니다.");
+  else if(s.execMode==="allowlist")row("exec","deny","차단","허용목록에 없는 명령은 묻지 않고 거부합니다.");
+  else if(s.execMode==="ask")row("exec","warn","사람 승인 대기","허용목록에 없어 운영자에게 승인을 요청합니다.");
+  else row("exec","warn","검토 후 결정","auto 모드: 허용목록 외 명령을 검토해 한 번 허용, 거부, 사람 승인 중 하나로 처리합니다.");
+  // write
+  if(s.deny.fs)row("write","deny","차단","tools.deny의 group:fs.");
+  else row("write",sandboxed?"ok":"warn",where+"에 기록",sandboxed?"쓸 수 있는 범위는 workspaceAccess(none · ro · rw)와 마운트가 정합니다.":"호스트 파일시스템에 씁니다. tools.fs.workspaceOnly로 범위를 좁힐 수 있습니다.");
+  // web_fetch
+  if(s.deny.web)row("web_fetch","deny","차단","tools.deny의 group:web.");
+  else row("web_fetch","warn","허용","가져온 내용은 신뢰할 수 없는 외부 콘텐츠로 표시되지만, 그 안의 지시가 모델을 흔들 수 있습니다.");
+  // cron
+  if(s.deny.automation)row("cron","deny","차단","tools.deny의 group:automation.");
+  else if(s.who==="group")row("cron","deny","차단","내장 기준: 채팅 턴에서 비소유자는 설정과 무관하게 cron·gateway 도구를 쓸 수 없습니다.");
+  else row("cron","ok","허용","소유자는 예약 작업을 만들 수 있습니다.");
+  // message
+  if(s.deny.messaging)row("message","deny","차단","tools.deny의 group:messaging.");
+  else row("message","warn","허용","기본적으로 다른 대화와 다른 채널로도 보낼 수 있습니다. 필요하면 교차 제공자 메시징 제한을 설정합니다.");
+  var v;
+  if(!s.deny.runtime&&!sandboxed&&s.execMode==="full")
+    v=["deny",s.who==="group"?"위험: 그룹의 비소유자 요청이 확인 없이 호스트에서 명령을 실행할 수 있습니다.":"기본 설치 상태입니다. 신뢰하는 1인 운영자에게는 맞지만 팀·금융 업무용으로는 열려 있습니다."];
+  else if(out.every(function(r){return r.state!=="warn";}))
+    v=["ok","호스트로 새는 경로가 없습니다. 필요한 도구만 신뢰하는 에이전트에 선택적으로 다시 엽니다."];
+  else v=["warn","일부 경로가 열려 있습니다. 노란 항목이 업무상 꼭 필요한지 확인하세요."];
+  return {rows:out,verdict:v};
+}
+function readSim(){return {who:$("who").value,sbx:$("sbx").value,execMode:$("execMode").value,listed:$("listed").checked,
+  deny:{runtime:$("d-runtime").checked,fs:$("d-fs").checked,web:$("d-web").checked,automation:$("d-automation").checked,messaging:$("d-messaging").checked}};}
+function renderSim(){var r=evaluate(readSim());
+  $("simRows").innerHTML=r.rows.map(function(x){return '<div class="row"><code>'+x.tool+'</code><div><span class="pill '+x.state+'">'+x.label+'</span><span class="muted">'+x.why+'</span></div></div>';}).join("");
+  var v=$("simVerdict");v.className="verdict "+r.verdict[0];v.textContent=r.verdict[1];}
+function preset(p){$("sbx").value=p.sbx;$("execMode").value=p.mode;$("listed").checked=false;
+  ["runtime","fs","web","automation","messaging"].forEach(function(g){$("d-"+g).checked=p.deny.indexOf(g)>=0;});renderSim();}
+$("simForm").addEventListener("change",renderSim);
+$("presetDefault").addEventListener("click",function(){preset({sbx:"off",mode:"full",deny:[]});});
+$("presetHard").addEventListener("click",function(){preset({sbx:"all",mode:"deny",deny:["runtime","fs","automation"]});});
+
+/* ---------- pairing demo ---------- */
+var ALPHA="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",MAXP=3,pending=[],seq=0;
+function code(){var o="";for(var i=0;i<8;i++)o+=ALPHA[Math.floor(Math.random()*ALPHA.length)];return o;}
+function say(cls,t){var c=$("chat");c.appendChild(el("div",{class:"msg "+cls},t));while(c.children.length>7)c.removeChild(c.firstChild);}
+function renderQueue(){var q=$("queue");q.innerHTML="";
+  if(!pending.length){q.appendChild(el("div",null,'<span class="muted">대기 중인 요청이 없습니다. 왼쪽에서 DM을 보내 보세요.</span>'));$("pairCmd").textContent="openclaw pairing approve <channel> <code>";return;}
+  pending.forEach(function(p){var d=el("div",null,'<span>'+p.name+' · <code>'+p.code+'</code> <span class="muted small">60분 후 만료</span></span>');
+    var b=el("button",{type:"button",class:"btn"},"승인");b.addEventListener("click",function(){
+      pending=pending.filter(function(x){return x!==p;});say("sys",p.name+" 승인됨 · DM 접근 허용");say("",p.name+": "+p.text);say("bot","확인했습니다. 지난달 정산 요약을 준비하겠습니다.");renderQueue();});
+    d.appendChild(b);q.appendChild(d);});
+  $("pairCmd").textContent="openclaw pairing approve telegram "+pending[0].code;}
+$("newDm").addEventListener("click",function(){seq++;var name="발신자 "+seq;
+  if(pending.length>=MAXP){say("",name+": 안녕하세요?");say("sys","대기 요청이 3건이라 이 요청은 무시됩니다. 응답도 코드도 없습니다.");return;}
+  var p={name:name,code:code(),text:"지난달 정산 요약 보내 주세요"};pending.push(p);
+  say("",name+": "+p.text);say("bot","페어링 코드: "+p.code+" · 운영자 승인 후 대화할 수 있습니다.");say("sys","메시지는 모델에 전달되지 않았습니다.");renderQueue();});
+$("resetDm").addEventListener("click",function(){pending=[];seq=0;$("chat").innerHTML="";say("sys","DM 정책: pairing");renderQueue();});
+
+/* ---------- finance scenarios ---------- */
+var FIN=[
+ {k:"거래 데이터 리포트",tag:"official",tagText:"공식 문서 예시",
+  sum:"새 거래 파일이 들어오거나 월 주기가 되면 에이전트가 거래를 분류하고 예산과 비교해 리포트를 만듭니다. Standing orders 문서의 'Financial Processing' 프로그램을 그대로 옮긴 것입니다.",
+  flow:["지정한 입력 디렉터리에서 새 파일 감지","모든 거래를 파싱하고 분류","예산 목표와 비교","이상 항목, 임계값 초과, 새 반복 결제 표시","출력 디렉터리에 리포트 생성","설정한 채널로 소유자에게 요약 전달"],
+  ctl:["분석은 승인 없이 수행, 권고안은 소유자 승인 필요","단일 항목 500달러 초과 시 즉시 알림","범주가 예산을 20% 넘으면 리포트에 표시","분류할 수 없는 거래는 소유자에게 질문","2회 재시도 후 실패하면 추측하지 않고 실패 보고"],
+  pm:"권한·승인 게이트·트리거·에스컬레이션 네 줄이 곧 업무 정의서입니다. 금액 임계값과 '추측 금지' 규칙을 요구사항으로 적으세요.",
+  dev:"워크스페이스의 상시 지시 파일에 프로그램을 적고, 자동화 작업으로 월 주기를 겁니다. 파일 접근은 <code>tools.fs.workspaceOnly</code>와 샌드박스 <code>workspaceAccess</code>로 입력·출력 디렉터리만 열어 둡니다.",
+  ref:["s-standing","s-cron"]},
+ {k:"결제 승인 게이트",tag:"design",tagText:"설계 시나리오 · 승인 스키마는 공식",
+  sum:"청구서 지급처럼 돈이 움직이는 행동을 플러그인 도구로 만들고, 실행 전에 금액·통화·지급처가 명시된 승인 요청을 운영자에게 띄웁니다. 승인 범위 형식은 프로토콜 스키마에 정의되어 있습니다.",
+  flow:["에이전트가 청구서를 읽고 지급 도구를 호출","플러그인이 <code>requireApproval</code>로 승인 요청 생성","운영자 화면에 금액 49.99 · 통화 EUR · 대상 Stripe 표시","운영자가 승인하거나 거부","결정이 승인 이력에 남음"],
+  ctl:["금액은 정확한 십진수 문자열, 통화와 지급처 필수","표시 문자열은 정리·길이 제한(금액 40자, 통화 12자, 대상 128자)","에이전트가 자기 행동을 스스로 승인하는 경로 없음","기록된 승인 결정만으로는 행동이 실행됐다는 증거가 되지 않음"],
+  pm:"승인 화면에 무엇이 보여야 승인자가 책임 있게 누를 수 있는지를 먼저 정하세요. 승인자와 요청자의 분리(4-eyes)는 역할 설계로 풉니다.",
+  dev:"<code>scope: { kind: \"payment\", amount: \"49.99\", currency: \"EUR\", target: \"Stripe\" }</code>. 실제 지급 API 키는 SecretRef 뒤에 두고, 승인 이력과 원장을 대사하는 별도 검증을 둡니다.",
+  ref:["s-perm","s-exec","c-pay"]},
+ {k:"리서치 문서 요약",tag:"design",tagText:"설계 시나리오",
+  sum:"애널리스트 리포트, 공시, 뉴스처럼 외부에서 온 문서를 요약해 팀 채널에 올립니다. 문서 안에 숨은 지시가 에이전트를 조종하지 못하도록 읽는 에이전트와 일하는 에이전트를 나눕니다.",
+  flow:["도구가 없는 reader 에이전트가 외부 문서를 읽고 요약","요약만 메인 에이전트로 전달","메인 에이전트가 내부 메모와 대조해 브리핑 작성","팀 채널에 게시"],
+  ctl:["reader 에이전트는 읽기 전용 또는 도구 비활성","<code>tools.agentToAgent.allow</code>로 전달 경로를 명시적으로 제한","도구를 쓰는 에이전트에는 <code>web_search</code>·<code>web_fetch</code>·<code>browser</code>를 꺼 둠","도구를 쓰는 에이전트에는 최신 상위 모델 사용"],
+  pm:"요약 결과는 투자 판단의 근거가 아니라 읽을 거리의 선별입니다. 출처 링크를 항상 함께 보내도록 산출물 형식을 정하세요.",
+  dev:"에이전트 간 메시징은 기본으로 켜져 있고 allow가 비어 있으면 모든 쌍이 허용됩니다. 반드시 명시적으로 좁히세요. 에이전트별 샌드박스·도구 제한은 multi-agent 설정으로 겁니다.",
+  ref:["s-pi","s-svt"]},
+ {k:"운영 알림 봇",tag:"design",tagText:"설계 시나리오",
+  sum:"정산 배치 지연, 한도 임계 도달, 대사 불일치 같은 운영 이벤트를 Slack이나 Teams 채널에 알리고, 담당자의 후속 질문에 답합니다. 조회만 하고 실행은 하지 않는 구성입니다.",
+  flow:["내부 시스템이 웹훅으로 이벤트 전달","에이전트가 이벤트를 요약하고 과거 메모와 연결","지정 채널에 알림 게시","담당자가 스레드에서 멘션으로 후속 질문"],
+  ctl:["<code>tools.profile: \"messaging\"</code>, runtime·fs·automation 그룹 거부","그룹은 허용목록 + <code>requireMention</code>","<code>session.dmScope: \"per-channel-peer\"</code>로 DM 맥락 분리","메시지 감사를 켜고 OpenTelemetry로 SIEM에 내보냄"],
+  pm:"첫 파일럿으로 가장 안전한 형태입니다. 성공 지표는 알림 확인 시간과 오탐률로 잡고, 실행 권한은 다음 단계로 미룹니다.",
+  dev:"기본 설정에서 message 도구는 다른 대화·채널로도 보낼 수 있으니 교차 제공자 메시징 제한을 겁니다. Gateway는 loopback 바인드 + 토큰 인증, 원격 접근은 Tailscale이나 신원 인식 프록시 뒤에 둡니다.",
+  ref:["s-hard","s-sec","s-audit","s-cron"]}
+];
+var finTabs=$("finTabs");
+FIN.forEach(function(f,i){var b=el("button",{type:"button",role:"tab","aria-selected":"false"},f.k);b.addEventListener("click",function(){showFin(i);});finTabs.appendChild(b);});
+function li(a){return a.map(function(x){return "<li>"+x+"</li>";}).join("");}
+function showFin(i){var f=FIN[i];[].forEach.call(finTabs.children,function(b,j){b.setAttribute("aria-selected",String(j===i));});
+  $("finBody").innerHTML='<div><span class="tag '+f.tag+'">'+f.tagText+'</span></div><p>'+f.sum+'</p>'+
+   '<div class="two"><div><h3>흐름</h3><ol class="plain">'+li(f.flow)+'</ol></div><div><h3>통제</h3><ul class="plain">'+li(f.ctl)+'</ul></div></div>'+
+   '<div class="lens"><div class="pm"><b>PM 관점</b><span>'+f.pm+'</span></div><div class="dev"><b>개발자 관점</b><span>'+f.dev+'</span></div></div>'+
+   '<p class="ref">근거: '+refLinks(f.ref)+'</p>';}
+
+/* ---------- checklist ---------- */
+var TODO=[
+ ["샌드박스를 켰다","<code>agents.defaults.sandbox.mode: \"all\"</code>, 에이전트가 워크스페이스를 소유하지 않으면 <code>workspaceAccess: \"ro\"</code>"],
+ ["Gateway를 외부에 직접 노출하지 않았다","loopback 바인드 + 토큰 인증, 원격은 Tailscale 또는 신원 인식 프록시"],
+ ["역할 기본값이 전부 거부다","<code>gateway.roles</code>에 deny-all 기본 역할, DM 정책은 pairing 유지"],
+ ["자격 증명이 모두 SecretRef 뒤에 있다","CI에서 <code>openclaw secrets audit --check</code> 실행"],
+ ["위험 도구 그룹을 거부했다","<code>group:runtime</code>, <code>group:fs</code>, <code>group:automation</code>을 막고 필요한 에이전트에만 다시 허용"],
+ ["돈과 외부 발신에 사람 승인이 걸려 있다","결제·메시지 발송·외부 게시 승인 범위, 호스트 exec는 deny 또는 ask"],
+ ["감사와 관측을 켰다","메시지 감사 활성화, OpenTelemetry를 SIEM으로 내보내고 보존 기간은 운영자가 관리"],
+ ["보안 감사를 주기적으로 돌린다","<code>openclaw security audit --deep</code>를 예약하고 checkId에 경보"],
+ ["신뢰 영역을 나눴다","서로 정보가 섞이면 안 되는 조직은 Gateway·자격 증명·OS 사용자를 분리"],
+ ["플러그인 허용 목록을 고정했다","<code>plugins.allow</code>와 버전 핀, ClawHub 검사 상태 확인"]
+];
+var saved={};try{saved=JSON.parse(store("oc-todo")||"{}")||{};}catch(e){saved={};}
+function meter(){var n=TODO.filter(function(_,i){return saved[i];}).length;$("meter").style.width=(n/TODO.length*100)+"%";$("meterText").textContent=n+" / "+TODO.length+" 완료";}
+TODO.forEach(function(t,i){var l=el("label",{for:"todo-"+i});var c=el("input",{type:"checkbox",id:"todo-"+i});c.checked=!!saved[i];
+  c.addEventListener("change",function(){saved[i]=c.checked;store("oc-todo",JSON.stringify(saved));meter();});
+  l.appendChild(c);l.appendChild(el("span",null,"<strong>"+t[0]+"</strong><br><span class=\"muted small\">"+t[1]+"</span>"));$("todo").appendChild(l);});
+
+/* ---------- quiz ---------- */
+var QUIZ=[
+ ["OpenClaw를 기본 설정으로 설치했습니다. 샌드박스와 exec 승인 상태는?",["둘 다 켜져 있다","둘 다 꺼져 있다","샌드박스만 켜져 있다"],1,"기본값은 sandbox.mode off, exec는 full(묻지 않음)입니다. 기본 설치는 신뢰하는 1인 운영자를 가정합니다."],
+ ["tools.allow와 tools.deny에 같은 도구가 들어 있습니다. 결과는?",["allow가 이긴다","나중에 쓴 쪽이 이긴다","deny가 이긴다"],2,"deny는 항상 우선합니다. 도구 정책은 /exec 같은 채팅 명령으로도 뒤집을 수 없습니다."],
+ ["DM 정책이 pairing일 때 처음 보는 발신자가 메시지를 보내면?",["코드를 발급하고, 승인 전까지 메시지를 처리하지 않는다","읽기 전용으로 답한다","차단하고 운영자에게 알리지 않는다"],0,"8자리 코드가 발급되고 1시간 뒤 만료됩니다. 대기 요청은 채널 계정당 3건까지입니다."],
+ ["감사 원장에 저장되지 않는 것은?",["어떤 에이전트가 언제 실행됐는지","실행한 도구 동작의 종류와 결과 코드","프롬프트와 메시지 본문"],2,"원장은 메타데이터 전용입니다. 대화 내용 보존이 필요하면 별도 체계가 필요합니다."],
+ ["정보 교류가 차단되어야 하는 두 부서가 OpenClaw를 쓰려 합니다. 올바른 구성은?",["한 Gateway에서 역할만 나눈다","부서별로 Gateway와 자격 증명을 분리한다","한 Gateway에서 채널만 나눈다"],1,"Gateway 하나는 신뢰 영역 하나입니다. 역할과 세션 소유권은 협업용 가드레일이지 적대적 격리가 아닙니다."]
+];
+var answered={};
+function scoreText(){var n=Object.keys(answered).length,ok=Object.keys(answered).filter(function(k){return answered[k];}).length;$("score").textContent=n?ok+" / "+QUIZ.length+" 정답 ("+n+"문제 풀이)":"";}
+QUIZ.forEach(function(q,i){var box=el("div",{class:"q"});box.appendChild(el("h3",null,(i+1)+". "+q[0]));var opts=el("div",{class:"opts"});var fb=el("p",{class:"small muted","aria-live":"polite"});
+  q[1].forEach(function(o,j){var b=el("button",{type:"button"},o);b.addEventListener("click",function(){
+    if(answered[i]!==undefined)return;answered[i]=j===q[2];
+    [].forEach.call(opts.children,function(x,k){x.disabled=true;if(k===q[2])x.classList.add("right");});
+    if(j!==q[2])b.classList.add("wrong");fb.textContent=(j===q[2]?"정답입니다. ":"아쉽습니다. ")+q[3];scoreText();});opts.appendChild(b);});
+  box.appendChild(opts);box.appendChild(fb);$("quizBox").appendChild(box);});
+
+/* ---------- sources ---------- */
+var DOCS=[
+ ["s-readme","README","README.md",null],
+ ["s-why","Why OpenClaw","docs/start/why-openclaw.md","start/why-openclaw"],
+ ["s-arch","Gateway architecture","docs/concepts/architecture.md","concepts/architecture"],
+ ["s-loop","Agent loop","docs/concepts/agent-loop.md","concepts/agent-loop"],
+ ["s-sec","Security","docs/gateway/security/index.md","gateway/security"],
+ ["s-hard","Hardened baselines","docs/gateway/security/hardened-baseline.md","gateway/security/hardened-baseline"],
+ ["s-pi","Prompt injection","docs/gateway/security/prompt-injection.md","gateway/security/prompt-injection"],
+ ["s-svt","Sandbox vs tool policy vs elevated","docs/gateway/sandbox-vs-tool-policy-vs-elevated.md","gateway/sandbox-vs-tool-policy-vs-elevated"],
+ ["s-sbx","Sandboxing","docs/gateway/sandboxing.md","gateway/sandboxing"],
+ ["s-exec","Exec approvals","docs/tools/exec-approvals.md","tools/exec-approvals"],
+ ["s-perm","Plugin permission requests","docs/plugins/plugin-permission-requests.md","plugins/plugin-permission-requests"],
+ ["s-pair","Pairing","docs/channels/pairing.md","channels/pairing"],
+ ["s-audit","Audit history","docs/gateway/audit.md","gateway/audit"],
+ ["s-secrets","Secrets management","docs/gateway/secrets.md","gateway/secrets"],
+ ["s-standing","Standing orders","docs/automation/standing-orders.md","automation/standing-orders"],
+ ["s-cron","Automations","docs/automation/cron-jobs.md","automation/cron-jobs"],
+ ["s-skills","Skills","docs/tools/skills.md","tools/skills"],
+ ["s-mem","Memory overview","docs/concepts/memory.md","concepts/memory"]
+];
+var CODE=[
+ ["s-pkg","package.json","package.json","버전 2026.11.12, 설명 \"Multi-channel AI gateway with extensible messaging integrations\""],
+ ["c-lic","LICENSE","LICENSE","MIT, Copyright (c) 2026 OpenClaw Foundation"],
+ ["c-port","paths.ts","src/config/paths.ts#L285","DEFAULT_GATEWAY_PORT = 18789"],
+ ["c-sbx","zod-schema.agent-runtime.ts","src/config/zod-schema.agent-runtime.ts#L471-L473","sandbox.mode: off | non-main | all, workspaceAccess: none | ro | rw"],
+ ["c-exec","exec-approvals-config.ts","src/infra/exec-approvals-config.ts#L94-L96","DEFAULT_SECURITY = \"full\", DEFAULT_ASK = \"off\""],
+ ["c-pair","pairing-store-model.ts","src/pairing/pairing-store-model.ts#L7-L11","코드 8자, 혼동 문자 제외 알파벳, TTL 60분, 대기 최대 3건"],
+ ["c-dm","dm-access.ts","src/channels/plugins/dm-access.ts#L6","ChannelDmPolicy = pairing | allowlist | open | disabled"],
+ ["c-frames","frames.ts","packages/gateway-protocol/src/schema/frames.ts#L184-L199","요청·응답 프레임의 TypeBox 스키마"],
+ ["c-pay","approvals.ts","packages/gateway-protocol/src/schema/approvals.ts#L58-L64","PaymentApprovalScopeSchema: amount, currency, target"],
+ ["c-secret","ref-contract.ts","src/secrets/ref-contract.ts#L4","SecretRefSource = env | file | exec | store"],
+ ["c-scope","zod-schema.session-config.ts","src/config/zod-schema.session-config.ts#L40","dmScope: main | per-peer | per-channel-peer | per-account-channel-peer"]
+];
+DOCS.forEach(function(d){SRC[d[0]]=d[1];var h='<a href="'+GH+d[2]+'" rel="noopener">'+d[1]+'</a> <code>'+d[2]+'</code>';
+  if(d[3])h+=' · <a href="'+DOC+d[3]+'" rel="noopener">docs.openclaw.ai</a>';$("srcDocs").appendChild(el("li",{id:d[0]},h));});
+CODE.forEach(function(c){SRC[c[0]]=c[1];$("srcCode").appendChild(el("li",{id:c[0]},'<a href="'+GH+c[2]+'" rel="noopener"><code>'+c[2]+'</code></a><br><span class="muted">'+c[3]+'</span>'));});
+
+/* ---------- boot ---------- */
+showNode("policy");go(0);renderSim();say("sys","DM 정책: pairing");renderQueue();showFin(0);meter();scoreText();
+})();
+</script>
