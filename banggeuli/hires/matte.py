@@ -189,8 +189,11 @@ def matte(img, hint):
     keep[0] = False
     a = a * keep[lab]
 
+    # loose pieces are plain solid shapes: none of the fur and floor rules above apply to them
+    a = np.maximum(a, np.clip(blur(loose.astype(np.float32), 1.2) * 1.3 - 0.15, 0, 1))
+
     # contact shadow as its own soft black layer, measured from the backdrop darkening
-    meas = (a < 0.02).astype(np.float32)
+    meas = ((a < 0.02) & (cv2.dilate(loose, ell(7)) == 0)).astype(np.float32)
     s_raw = np.clip(1 - lum - 0.02, 0, 0.75) * meas
     sden = blur(meas, 5)
     sh = blur(s_raw, 5) / np.maximum(sden, 1e-4) * np.clip(sden * 4, 0, 1)
@@ -208,7 +211,9 @@ def matte(img, hint):
     depth = cv2.distanceTransform((a > 0.5).astype(np.uint8), cv2.DIST_L2, 3)
     rim = np.clip(1 - (depth - 2) / 9, 0, 1)[..., None]
     wf = np.maximum(np.clip((0.97 - af) / 0.25, 0, 1), rim) * np.clip(conf * 2, 0, 1)[..., None]
-    deep, _ = nblur_lo(img, cv2.erode(m, ell(21)).astype(np.float32), 40, 8)      # fur colour well inside
+    wf = wf * (cv2.dilate(loose, ell(6)) == 0)[..., None]
+    deep, dden = nblur_lo(img, cv2.erode(m, ell(21)).astype(np.float32), 40, 8)   # fur colour well inside
+    deep = np.where((dden > 0.02)[..., None], deep, fg)
     lim = np.minimum(fg, deep) + np.array([10, 8, 6], np.float32)
     col = col + (np.minimum(col, lim) - col) * wf
     col = np.clip(col, 0, 255)

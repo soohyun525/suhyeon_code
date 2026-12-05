@@ -21,6 +21,7 @@ export/webm/<루프>.webm        투명 WebM (VP9 + 알파)
 export/webp/<루프>.webp        투명 애니메이션 WebP
 export/mp4/<루프>_white.mp4    흰 배경 MP4 (파워포인트·키노트용)
 export/png/<루프>.png          투명 정지 컷 (첫 프레임)
+export/overview.jpg            6종 한눈에 보기
 ```
 
 ### 어디에 무엇을 쓰나
