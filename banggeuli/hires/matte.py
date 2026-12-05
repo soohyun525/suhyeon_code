@@ -151,7 +151,7 @@ def matte(img, hint):
     # Shadows are neutral, so they drop out by themselves.
     dy = yellow(fg) - y_b
     a_col = np.clip((y_i - y_b) / np.maximum(dy, 1.0), 0, 1)
-    a_col = np.clip((a_col - 0.07) / 0.78, 0, 1)
+    a_col = np.clip((a_col - 0.16) / 0.70, 0, 1)
     # floor lit by yellow bounce light is faintly yellow too, but far darker than a fur wisp of
     # that strength would be: that is shadow, not fur
     excess = (1 - lum) - (0.30 * a_col + 0.03)
@@ -207,8 +207,9 @@ def matte(img, hint):
     # Keep the fringe no paler than the fur it belongs to.
     depth = cv2.distanceTransform((a > 0.5).astype(np.uint8), cv2.DIST_L2, 3)
     rim = np.clip(1 - (depth - 2) / 9, 0, 1)[..., None]
-    wf = np.maximum(np.clip((0.97 - af) / 0.25, 0, 1), rim) * conf[..., None]
-    lim = np.minimum(fg, fg_wide) + np.array([26, 14, 8], np.float32)
+    wf = np.maximum(np.clip((0.97 - af) / 0.25, 0, 1), rim) * np.clip(conf * 2, 0, 1)[..., None]
+    deep, _ = nblur_lo(img, cv2.erode(m, ell(21)).astype(np.float32), 40, 8)      # fur colour well inside
+    lim = np.minimum(fg, deep) + np.array([10, 8, 6], np.float32)
     col = col + (np.minimum(col, lim) - col) * wf
     col = np.clip(col, 0, 255)
 
