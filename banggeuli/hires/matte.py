@@ -205,8 +205,10 @@ def matte(img, hint):
     col = np.where(af >= 0.999, img, t * unmix + (1 - t) * fg)
     # the source has a pale bloom around the fur; on a dark slide that reads as a white halo.
     # Keep the fringe no paler than the fur it belongs to.
-    wf = (np.clip((0.97 - af) / 0.25, 0, 1) * conf[..., None])
-    lim = fg + np.array([28, 16, 8], np.float32)
+    depth = cv2.distanceTransform((a > 0.5).astype(np.uint8), cv2.DIST_L2, 3)
+    rim = np.clip(1 - (depth - 2) / 9, 0, 1)[..., None]
+    wf = np.maximum(np.clip((0.97 - af) / 0.25, 0, 1), rim) * conf[..., None]
+    lim = np.minimum(fg, fg_wide) + np.array([26, 14, 8], np.float32)
     col = col + (np.minimum(col, lim) - col) * wf
     col = np.clip(col, 0, 255)
 
