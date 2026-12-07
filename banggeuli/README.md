@@ -93,3 +93,12 @@ export/flat/sheet.png                한눈에 보기
 ```bash
 node flat/build.mjs
 ```
+
+## 짤 (고화질)
+
+```
+export/meme/unsubscribe_ko_4k.png / .jpg    "끝까지 찾아내서… 반드시 구독 취소 할 거야." 3840×2160
+export/meme/unsubscribe_en_4k.png / .jpg    영문판
+```
+
+1280×720 원본을 `hires/upscale_image.py`로 3배 올린 것. 자막은 새로 조판하지 않고 함께 업스케일했다.
