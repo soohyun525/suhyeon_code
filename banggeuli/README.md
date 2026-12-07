@@ -65,3 +65,31 @@ hires/encode.sh rgba/coffee coffee export
 
 `matte.py`는 기존 512px WebP의 알파를 "대략 어디가 캐릭터인지" 힌트로만 쓰고,
 털 경계는 원본 색에서 새로 계산한다.
+
+## 2D 단순화 버전
+
+3D 털 인형을 작은 화면과 벡터 애니메이션에서도 쓸 수 있게 평면 도형으로 줄인 것.
+남긴 것은 다섯 가지뿐이다: 곱슬을 뜻하는 올록볼록한 둥근 몸, 매끈한 얼굴 패치,
+구슬 눈 두 개, 짧은 미소, 손가락 없는 뭉툭한 손발.
+
+```
+export/flat/svg/<포즈>.svg           일러스트용 (곱슬 무늬 있음)
+export/flat/svg/<포즈>-simple.svg    48–96px용 (곱슬 무늬 없음)
+export/flat/svg/mark.svg             얼굴 마크 (32–48px)
+export/flat/svg/mark-mini.svg        얼굴 마크, 패치 없음 (16–24px)
+export/flat/svg/mark-detective.svg   탐정 모자 쓴 얼굴 마크
+export/flat/png/                     위 일러스트·마크의 1024px 투명 PNG
+export/flat/sheet.png                한눈에 보기
+```
+
+포즈: `default` `coffee` `phone` `laptop` `celebrate` `coin` `sleepy` `detective` `inspect`
+
+- `detective`는 탐정 모자 + 돋보기, `inspect`는 돋보기를 눈에 댄 포즈.
+  "찾아주고 따져봐 주는" 똑똑한 면을 보여줄 때 쓴다.
+- 모자는 어느 포즈에나 씌울 수 있다: `svg('coin', 'full', 512, { hat: true })`
+
+다시 만들기 (Node + Playwright Chromium):
+
+```bash
+node flat/build.mjs
+```
