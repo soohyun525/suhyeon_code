@@ -102,3 +102,4 @@ export/meme/unsubscribe_en_4k.png / .jpg    영문판
 ```
 
 1280×720 원본을 `hires/upscale_image.py`로 3배 올린 것. 자막은 새로 조판하지 않고 함께 업스케일했다.
+휴대폰 뒷면은 `hires/phone_back.py`로 기존의 맨 렌즈 두 개를 지우고 세로 알약형 카메라 범프(렌즈 2개 + 플래시)를 원근에 맞춰 그려 넣었다.
